@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VALENTINES</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'VT323', monospace;
+            background-color: #ffc0cb; /* Pink start for envelope */
+            overflow: hidden;
+            color: #333;
+            user-select: none;
+        }
+
+        /* SCREEN CONTAINERS */
+        .screen {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .hidden { display: none !important; opacity: 0; }
+
+        /* 1. ENVELOPE SCREEN */
+        #envelope-screen {
+            background-color: #ffc0cb;
+            flex-direction: column; z-index: 1000;
+        }
+        #envelope { cursor: pointer; animation: bounce 2s infinite; z-index: 2; }
+        #envelope img { width: 180px; image-rendering: pixelated; filter: drop-shadow(6px 6px 0px rgba(0,0,0,0.2)); }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+        /* 2. PASSWORD SCREEN */
+        #password-screen { background-color: #ffc0cb; z-index: 999; display: none; }
+        .password-box {
+            background: #fff0f5; border: 4px solid #333; padding: 40px;
+            text-align: center; box-shadow: 10px 10px 0px rgba(0,0,0,0.15); max-width: 90%;
+        }
+        .input-group label { display: block; font-size: 20px; margin-bottom: 5px; }
+        .input-group input {
+            background: white; border: 2px solid #333; padding: 10px;
+            font-family: 'VT323', monospace; font-size: 24px; width: 100%; text-align: center; outline: none;
+        }
+        #unlock-btn {
+            background: #ff69b4; border: 2px solid #333; color: white; padding: 10px 30px;
+            font-family: 'VT323', monospace; font-size: 24px; cursor: pointer; margin-top: 10px;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+        }
+
+        /* 3. LETTER SCREEN (PASTEL BLUE + HEARTS) */
+        #letter-screen {
+            background: #d4f1f9; /* Pastel Blue */
+            display: none;
+            z-index: 997;
+            position: relative;
+            overflow: hidden; /* Keep hearts inside */
+        }
+
+        /* FLOATING HEARTS ANIMATION */
+        .hearts-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; /* Let clicks pass through */
+            z-index: 1;
+        }
+        .heart {
+            position: absolute; bottom: -50px;
+            font-size: 24px; color: #ff69b4; opacity: 0.4; /* Low opacity */
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.4; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        .letter-container {
+            width: 90%; max-width: 800px; height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 10; /* Above hearts */
+        }
+
+        .dialogue-box {
+            display: flex; flex-direction: column; align-items: center; width: 100%;
+            animation: slideUp 0.5s ease;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .character-img {
+            width: 150px; image-rendering: pixelated; margin-bottom: -10px; z-index: 11;
+        }
+
+        .speech-bubble {
+            background: #fff; border: 4px solid #333; padding: 25px; width: 100%; min-height: 120px;
+            position: relative; box-shadow: 8px 8px 0px rgba(0,0,0,0.1);
+            font-size: 26px; line-height: 1.2; display: flex; align-items: center; justify-content: center; text-align: center;
+        }
+        .next-arrow {
+            position: absolute; bottom: 10px; right: 15px; color: #ff69b4; font-size: 20px; cursor: pointer; animation: blink 1s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* 4. VIRUS & SECRET SCREENS */
+        #virus-popup {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #c0c0c0; border: 2px solid #fff; padding: 2px;
+            display: none; z-index: 10000; box-shadow: 10px 10px 0px rgba(0,0,0,0.5); width: 350px;
+        }
+        .popup-header { background: #000080; color: #fff; padding: 2px 5px; font-size: 18px; display: flex; justify-content: space-between; }
+        .popup-btn { background: #c0c0c0; border: 2px solid #000; padding: 5px 20px; font-family: 'VT323', monospace; cursor: pointer; margin: 0 10px; }
+        
+        #secret-screen { 
+            background: black; 
+            color: white; 
+            display: none; 
+            flex-direction: column; 
+            z-index: 996; 
+            text-align: center; 
+            overflow-y: auto; 
+            justify-content: flex-start; 
+            padding-top: 50px; 
+            padding-bottom: 50px;
+        }
+
+        #secret-image { 
+            width: 100%; 
+            max-width: 600px; 
+            height: auto; 
+            border: none; 
+            margin: 0 auto 50px auto; 
+            display: block;
+        }
+        
+        #secret-video { 
+            width: 90%; 
+            max-width: 500px; 
+            border: 2px solid white; 
+            margin: 20px auto; 
+            display: block;
+        }
+
+        @media (max-width: 768px) { .character-img { width: 100px; } .speech-bubble { font-size: 20px; padding: 15px; } }
+    </style>
+</head>
+<body>
+
+    <div id="envelope-screen" class="screen">
+        <div id="envelope"><img src="envelope.png" alt="Open Me" onerror="this.src='https://via.placeholder.com/150?text=ENVELOPE'"></div>
+        <p style="margin-top: 20px; font-size: 24px;">(Tap to open)</p>
+    </div>
+
+    <div id="password-screen" class="screen">
+        <div class="password-box">
+            <h2>LOCKED FILE</h2>
+            <div class="input-group"><label>NAME:</label><input type="text" id="name-input" placeholder="Enter name..."></div>
+            <div class="input-group"><label>PASSWORD:</label><input type="password" id="password-input" placeholder="****"></div>
+            <button id="unlock-btn">UNLOCK</button>
+            <div id="error-msg" style="color:red; margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <div id="letter-screen" class="screen">
+        <div class="hearts-bg">
+            <span class="heart" style="left: 10%; animation-duration: 8s;">❤️</span>
+            <span class="heart" style="left: 30%; animation-duration: 12s; animation-delay: 2s;">❤️</span>
+            <span class="heart" style="left: 50%; animation-duration: 10s; animation-delay: 4s;">❤️</span>
+            <span class="heart" style="left: 70%; animation-duration: 14s; animation-delay: 1s;">❤️</span>
+            <span class="heart" style="left: 90%; animation-duration: 9s; animation-delay: 3s;">❤️</span>
+            <span class="heart" style="left: 20%; animation-duration: 11s; animation-delay: 5s;">❤️</span>
+            <span class="heart" style="left: 80%; animation-duration: 13s; animation-delay: 2s;">❤️</span>
+        </div>
+
+        <div class="letter-container" id="letter-container">
+            </div>
+    </div>
+
+    <div id="virus-popup">
+        <div class="popup-header"><span>⚠️ SYSTEM WARNING</span><button>x</button></div>
+        <div class="popup-content" style="padding: 20px; text-align: center; font-size: 22px;">
+            <p>SECRET CONTENT FOUND!<br>Do you want to open it?</p>
+            <div style="margin-top: 20px;">
+                <button class="popup-btn" id="yes-btn">YES</button>
+                <button class="popup-btn" id="no-btn">NO</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="secret-screen" class="screen">
+        <h1 style="color: #ff69b4; margin-bottom: 20px;">Happy Valentine's Day</h1>
+        <img id="secret-image" src="sunflower.png" alt="Sunflower" onerror="this.style.display='none'">
+        <video id="secret-video" controls><source src="lyrics_video.mp4" type="video/mp4"></video>
+        <p style="margin-top: 20px; font-size: 24px; padding-bottom: 100px;">I love you so much, princess :p</p>
+    </div>
+
+    <script>
+        // --- CONFIG ---
+        const characterPoses = {
+            happy: 'h_pose.png', pose1: '1.png', pose2: '2.png', pose3: '3.png',
+            pose4: '4.png', pose5: '5.png', pose6: '6.png', pose7: '7.png'
+        };
+
+        const dialogues = [
+            { pose: 'happy', text: "Hi baby :3 So uhm... first things first, I actually got you something hehehe" },
+            { pose: 'pose1', text: "But... the thing is, the delivery's actually for Tuesday, February 17. 😅 10 AM" },
+            { pose: 'pose2', text: "Because that was the only time it's available. sosad... but better late than never, right? Hehe" },
+            { pose: 'pose3', text: "So uhmm... sayang... it really is incredible to see how far we've come." },
+            { pose: 'happy', text: "Like, somehow, out of ALL the people in the world... it's YOU that I get to call mine. 🥺" },
+            { pose: 'pose1', text: "Sometimes I still have to punch myself because it feels unreal, you know?" },
+            { pose: 'pose4', text: "Being with you has somewhat changed my world in ways I didn't even know I needed." },
+            { pose: 'pose5', text: "You make the normal shi feel magical and so much better. You make me laugh at random things even when I'm stressed." },
+            { pose: 'pose3', text: "You make me feel calm when everything else feels chaotic. I love that about you." },
+            { pose: 'pose6', text: "And I love the little things you don't even notice like the way your voice sounds when you're happy" },
+            { pose: 'pose2', text: "The way you just... exist, and somehow make everything feel right." },
+            { pose: 'pose7', text: "Even when we go full nonsense together, like when I say 'ello howaryu am under the water' instead of hi baby wkwk" },
+            { pose: 'happy', text: "And the way you got used to 'hatdog cheesedog,' and then we js both end up laughing" },
+            { pose: 'pose1', text: "Those moments are GOLDEN to me. They're ours, and I wouldn't trade them for anything." },
+            { pose: 'pose4', text: "Babe, I want you to know this always even though I said it before already but... you are not temporary to me." },
+            { pose: 'pose3', text: "You are not an option, not a backup. You are someone I will always choose." },
+            { pose: 'pose5', text: "Every second, minute, hour, every single day, every chance I get in the next liftime. I will choose you." },
+            { pose: 'pose4', text: "I will love you endlessly, tirelessly, unconditionally. And with all patience in this world, I love you so so much" },
+            { pose: 'pose2', text: "Even when life gets messy, even when things feel impossible..." },
+            { pose: 'pose3', text: "I promise I will be here loving you, supporting you, and ofc protecting your heart." },
+            { pose: 'happy', text: "Because you are the most precious thing in my world." },
+            { pose: 'pose7', text: "Honestly the distance sometimes hurts, sayang. I miss you more than words can explain 💔" },
+            { pose: 'pose4', text: "Sometimes I just sit and imagine holding you, hugging you tight, and never letting go. I can't wait for the day we won't have to say 'I miss you' anymore." },
+            { pose: 'pose3', text: "But dw even now, I can feel you. I feel your love, your patience, your warmth. hehe thank you for that babe" },
+            { pose: 'pose6', text: "And it makes me so grateful every single day that I have you in my life." },
+            { pose: 'pose1', text: "I love you for so many things like your honesty, your kindness, your softness..." },
+            { pose: 'pose2', text: "And even the little things you don't realize I notice." },
+            { pose: 'happy', text: "I love your voice The little laughs, the playful tone when you tease. It all makes me smile no matter what I'm doing." },
+            { pose: 'pose3', text: "I can't help but feel warm and happy hearing you. It's like magic." },
+            { pose: 'pose5', text: "You just got this way of making everything better without even trying. And it's honestly amazing" },
+            { pose: 'pose6', text: "I love your care, even in small ways. The little messages, the way you check in...You make me feel noticed, special, and genuinely happy." },
+            { pose: 'pose1', text: "You might not even realize how much of a difference that makes, but trust me... it's a lot. 🥺" },
+            { pose: 'pose7', text: "I love that you make me feel safe. Even though we're LDR..." },
+            { pose: 'pose4', text: "I can be my silly, goofy ass, random self with you, and you still make me feel like I belong." },
+            { pose: 'happy', text: "I love that our conversations feel endless even tho we js talk about random shit" },
+            { pose: 'pose5', text: "I love that we can laugh, tease, joke, and just be ourselves." },
+            { pose: 'pose2', text: "Most of all... I love that you're YOU." },
+            { pose: 'pose1', text: "My sweet, adorable, cutie baby boo. uwu" },
+            { pose: 'happy', text: "You make my days better and my heart feel full." },
+            { pose: 'pose4', text: "You're someone I genuinely enjoy having in my life." },
+            { pose: 'pose5', text: "Thank you for being you. Thank you for letting me be part of your life." },
+            { pose: 'pose7', text: "You're fun, you're sweet, you're cute, and I love you so much more than words can say. ❤️" },
+            { pose: 'pose2', text: "I remember so many little memories with you that I'll never forget..." },
+            { pose: 'pose4', text: "Those moments are the best and I'll forever treasure it" },
+            { pose: 'pose3', text: "Every memory, every laugh has made me fall in love with you even more." },
+            { pose: 'happy', text: "Yk there are times where I dream about our future and it's so painful to watch wkwk" },
+            { pose: 'pose5', text: "like yk waking up together, cooking breakfast, laughing until our stomachs hurt..." },
+            { pose: 'pose1', text: "I want us to grow together and become better versions of ourselves. Knowing that no matter what, we'll face it together" },
+            { pose: 'happy', text: "So on this Valentine's Day, I want you to remember this...Actually not just on Valentines but everyday" },
+            { pose: 'pose5', text: "I love you. Deeply, endlessly, unconditionally." },
+            { pose: 'pose4', text: "You are my heart, my home, my favorite story hehe" },
+            { pose: 'pose2', text: "Thank you for always choosing me even when things get messy between us" },
+            { pose: 'pose3', text: "I promise you this: I will never stop choosing you." },
+            { pose: 'pose7', text: "I will love you through every chaos, every silence, every beautiful moment." },
+            { pose: 'happy', text: "You are my forever, baby :3 " },
+            { pose: 'pose5', text: "So uhmm here's to us to uhm more memories" },
+            { pose: 'pose4', text: "I can't wait to finally see you, hold you..." },
+            { pose: 'pose2', text: "And remind you in person just how much I love you grahhhhh" },
+            { pose: 'pose1', text: "Until then, know that you're always in my heart and in my dreams." },
+            { pose: 'happy', text: "I love you more than words could ever explain, sayang. Always and forever." },
+            { pose: 'pose3', text: "HATDOG CHEESEDOG ALABYU SO MUCH BABE" }
+        ];
+
+        /* --- LOGIC --- */
+        let currentDialogueIndex = 0;
+
+        document.getElementById('envelope').addEventListener('click', function() {
+            const screen = document.getElementById('envelope-screen');
+            screen.style.opacity = '0';
+            setTimeout(() => {
+                screen.style.display = 'none';
+                document.getElementById('password-screen').style.display = 'flex';
+            }, 500);
+        });
+
+        document.getElementById('unlock-btn').addEventListener('click', function() {
+            const name = document.getElementById('name-input').value.toLowerCase().trim();
+            const pass = document.getElementById('password-input').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+            const validNames = ['misa', 'anggi', 'mica'];
+            if (validNames.some(validName => name.includes(validName)) && pass === '1127') {
+                errorMsg.textContent = '';
+                const loginScreen = document.getElementById('password-screen');
+                loginScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loginScreen.style.display = 'none';
+                    const letterScreen = document.getElementById('letter-screen');
+                    letterScreen.style.display = 'flex';
+                    showNextDialogue();
+                }, 500);
+            } else { errorMsg.textContent = 'WRONG! TRY AGAIN 💔'; }
+        });
+
+        function showNextDialogue() {
+            if (currentDialogueIndex >= dialogues.length) {
+                setTimeout(() => { document.getElementById('virus-popup').style.display = 'block'; }, 500);
+                return;
+            }
+            const dialogue = dialogues[currentDialogueIndex];
+            const container = document.getElementById('letter-container');
+            container.innerHTML = '';
+
+            const dialogueBox = document.createElement('div');
+            dialogueBox.className = 'dialogue-box';
+
+            const charImg = document.createElement('img');
+            charImg.className = 'character-img';
+            charImg.src = characterPoses[dialogue.pose];
+            charImg.onerror = function() { this.src='https://via.placeholder.com/150?text=RJ'; };
+
+            const speechBubble = document.createElement('div');
+            speechBubble.className = 'speech-bubble';
+            speechBubble.textContent = dialogue.text;
+
+            const nextArrow = document.createElement('div');
+            nextArrow.className = 'next-arrow';
+            nextArrow.textContent = 'NEXT ►';
+            nextArrow.onclick = function() { currentDialogueIndex++; showNextDialogue(); };
+            speechBubble.appendChild(nextArrow);
+
+            dialogueBox.appendChild(charImg);
+            dialogueBox.appendChild(speechBubble);
+            container.appendChild(dialogueBox);
+        }
+
+        // YES BUTTON + AUTO SCROLL + AUTO PLAY
+        document.getElementById('yes-btn').addEventListener('click', function() {
+            document.getElementById('virus-popup').style.display = 'none';
+            document.getElementById('letter-screen').style.display = 'none';
+            
+            const secretScreen = document.getElementById('secret-screen');
+            secretScreen.style.display = 'flex'; // Show secret
+
+            // AUTO SCROLL AND PLAY AFTER 3 SECONDS
+            setTimeout(() => {
+                const video = document.getElementById('secret-video');
+                
+                // Scroll to video
+                video.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center' 
+                });
+
+                // Play video automatically
+                video.play();
+                
+            }, 3000);
+        });
+
+        const noBtn = document.getElementById('no-btn');
+        function moveButton() {
+            const popup = document.getElementById('virus-popup');
+            const popupRect = popup.getBoundingClientRect();
+            const x = Math.random() * (window.innerWidth - popupRect.width);
+            const y = Math.random() * (window.innerHeight - popupRect.height);
+            popup.style.left = x + 'px'; popup.style.top = y + 'px'; popup.style.transform = 'none';
+        }
+        noBtn.addEventListener('mouseenter', moveButton);
+        noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveButton(); });
+    </script>
+</body>
+</html>
